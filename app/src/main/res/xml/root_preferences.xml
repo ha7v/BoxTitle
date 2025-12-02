@@ -9,7 +9,7 @@
             app:key="timer_duration"
             app:title="双击判定时长 (毫秒)"
             app:summary="两次点击间隔小于此值时判定为双击"
-            app:defaultValue="400"
+            app:defaultValue="350"
             app:useSimpleSummaryProvider="true"
             android:inputType="number"/>
 
@@ -17,7 +17,31 @@
             app:key="predictive_delay"
             app:title="预测性UI更新延迟 (毫秒)"
             app:summary="点击后UI变化的延迟，0为立即响应"
-            app:defaultValue="100"
+            app:defaultValue="50"
+            app:useSimpleSummaryProvider="true"
+            android:inputType="number"/>
+
+        <EditTextPreference
+            app:key="service_startup_delay"
+            app:title="服务启动等待时长 (毫秒)"
+            app:summary="开启服务后等待多久再设置节点"
+            app:defaultValue="500"
+            app:useSimpleSummaryProvider="true"
+            android:inputType="number"/>
+
+        <EditTextPreference
+            app:key="verification_delay"
+            app:title="状态验证额外延迟 (毫秒)"
+            app:summary="操作后多久验证真实状态"
+            app:defaultValue="400"
+            app:useSimpleSummaryProvider="true"
+            android:inputType="number"/>
+
+        <EditTextPreference
+            app:key="second_verification_delay"
+            app:title="二次验证额外延迟 (毫秒)"
+            app:summary="在首次验证基础上额外等待的时间，用于确保状态稳定"
+            app:defaultValue="400"
             app:useSimpleSummaryProvider="true"
             android:inputType="number"/>
 
@@ -37,21 +61,21 @@
             app:key="node_adblock"
             app:title="仅去广告节点名"
             app:summary="与你代理配置中的名称保持一致"
-            app:defaultValue="🚫国内直连"
+            app:defaultValue="🇨🇳|国内直连"
             app:useSimpleSummaryProvider="true"/>
 
         <EditTextPreference
             app:key="node_load_balance"
             app:title="负载均衡节点名"
             app:summary="与你代理配置中的名称保持一致"
-            app:defaultValue="📥便宜"
+            app:defaultValue="🤖|便宜"
             app:useSimpleSummaryProvider="true"/>
 
         <EditTextPreference
             app:key="default_node"
             app:title="默认/回落节点名"
             app:summary="首次开启或无法获取上次节点时使用"
-            app:defaultValue="🌐无港台"
+            app:defaultValue="🤖|无港台"
             app:useSimpleSummaryProvider="true"/>
 
     </PreferenceCategory>
@@ -64,17 +88,17 @@
 <!--            app:defaultValue="if /data/adb/box/scripts/box.service status | grep -q '已关闭'; then echo 'STATE:OFF'; else NODE=$(curl -s &#45;&#45;max-time 1 'http://127.0.0.1:9090/proxies/主要节点' | grep -o '&quot;now&quot;:&quot;[^&quot;]*&quot;' | sed 's/&quot;now&quot;:&quot;\\(.*\\)&quot;/\\1/'); if [ -n &quot;$NODE&quot; ]; then echo &quot;STATE:ON|NODE:$NODE&quot;; else echo 'STATE:UNKNOWN'; fi; fi" />-->
 
         <EditTextPreference
-            app:key="command_check_off"
-            app:title="检查服务是否关闭的命令"
-            app:summary="该命令执行成功(exit code 0)则认为服务已关闭"
-            app:defaultValue="su -c '/data/adb/box/scripts/box.service status | grep -q &quot;已关闭&quot;'"
+            app:key="command_check_on"
+            app:title="检查服务是否开启的命令"
+            app:summary="该命令执行成功(exit code 0)则认为服务已开启"
+            app:defaultValue="su -c '/data/adb/box/scripts/box.service status | grep -q &quot;正在运行&quot;'"
             app:useSimpleSummaryProvider="true"/>
 
         <EditTextPreference
             app:key="command_turn_on"
             app:title="开启服务的命令"
             app:summary="用于启动你的代理服务"
-            app:defaultValue="su -c &quot;/data/adb/box/scripts/box.service start \&\& /data/adb/box/scripts/box.iptables enable&quot;"
+            app:defaultValue="su -c &quot;/data/adb/box/scripts/box.service start &amp;&amp; /data/adb/box/scripts/box.iptables enable&quot;"
             app:useSimpleSummaryProvider="true"/>
 
         <EditTextPreference

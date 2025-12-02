@@ -22,6 +22,48 @@ public class ClickHandler {
     }
     
     /**
+     * 预测单击结果（不执行实际操作，仅用于 UI 预测）
+     * @return 预测的目标状态
+     */
+    @NonNull
+    public ClickResult predictSingleClickResult() {
+        TileState currentState = repository.getCurrentState();
+        ProxyNode targetNode;
+        TileState targetState;
+        
+        switch (currentState) {
+            case COMPLETELY_OFF:
+                // OFF -> PROXY：使用上次使用的节点
+                targetNode = repository.getLastUsedNode();
+                targetState = TileState.PROXY_MODE;
+                break;
+                
+            case ADBLOCK_MODE:
+                // ADBLOCK -> PROXY：使用上次使用的节点
+                targetNode = repository.getLastUsedNode();
+                targetState = TileState.PROXY_MODE;
+                break;
+                
+            case PROXY_MODE:
+                // PROXY -> ADBLOCK：使用广告拦截节点（显示节点名称）
+                targetNode = new ProxyNode(config.getNodeAdblock());
+                targetState = TileState.ADBLOCK_MODE;
+                break;
+                
+            case LOAD_BALANCE_MODE:
+                // LOAD_BALANCE -> ADBLOCK：使用广告拦截节点（显示节点名称）
+                targetNode = new ProxyNode(config.getNodeAdblock());
+                targetState = TileState.ADBLOCK_MODE;
+                break;
+                
+            default:
+                throw new IllegalStateException("Unknown state: " + currentState);
+        }
+        
+        return new ClickResult(targetState, targetNode, true);
+    }
+    
+    /**
      * 处理单击事件
      * @return 目标状态和节点信息
      */
@@ -47,6 +89,28 @@ public class ClickHandler {
                 
             default:
                 throw new IllegalStateException("Unknown state: " + currentState);
+        }
+    }
+    
+    /**
+     * 预测双击结果（不执行实际操作，仅用于 UI 预测）
+     * @return 预测的目标状态
+     */
+    @NonNull
+    public ClickResult predictDoubleClickResult() {
+        TileState currentState = repository.getCurrentState();
+        
+        switch (currentState) {
+            case ADBLOCK_MODE:
+                return new ClickResult(TileState.COMPLETELY_OFF, null, true);
+                
+            case PROXY_MODE:
+                ProxyNode loadBalanceNode = new ProxyNode(config.getNodeLoadBalance());
+                return new ClickResult(TileState.LOAD_BALANCE_MODE, loadBalanceNode, true);
+                
+            default:
+                // 其他状态不响应双击
+                return new ClickResult(currentState, null, false);
         }
     }
     
@@ -79,7 +143,7 @@ public class ClickHandler {
         
         if (success) {
             // 等待服务启动
-            sleep(800);
+            sleep(config.getServiceStartupDelay());
             repository.setNode(targetNode);
         }
         

@@ -8,8 +8,8 @@ public enum TileState {
     /** 完全关闭 */
     COMPLETELY_OFF("Surfing OFF", false),
     
-    /** 仅去广告模式 */
-    ADBLOCK_MODE("AdBlock", false),
+    /** 仅去广告模式（使用节点自身名称） */
+    ADBLOCK_MODE("", false),
     
     /** 代理模式 */
     PROXY_MODE("Proxy", true),

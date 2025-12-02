@@ -38,9 +38,10 @@ public class ProxyRepositoryImpl implements ProxyRepository {
     
     @Override
     public boolean isServiceOff() {
-        CommandResult result = executor.executeRootCommand(config.getCmdCheckOff());
-        boolean isOff = result.isSuccess();
-        logDebug("Service off check: " + isOff + " (exit code: " + result.getExitCode() + ")");
+        CommandResult result = executor.executeRootCommand(config.getCmdCheckOn());
+        boolean isOn = result.isSuccess();
+        boolean isOff = !isOn;
+        logDebug("Service status check: " + (isOn ? "running" : "stopped") + " (exit code: " + result.getExitCode() + ")");
         return isOff;
     }
     
