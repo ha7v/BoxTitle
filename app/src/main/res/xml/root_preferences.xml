@@ -37,21 +37,21 @@
             app:key="node_adblock"
             app:title="仅去广告节点名"
             app:summary="与你代理配置中的名称保持一致"
-            app:defaultValue="🇨🇳国内直连"
+            app:defaultValue="🚫国内直连"
             app:useSimpleSummaryProvider="true"/>
 
         <EditTextPreference
             app:key="node_load_balance"
             app:title="负载均衡节点名"
             app:summary="与你代理配置中的名称保持一致"
-            app:defaultValue="下载负载均衡"
+            app:defaultValue="📥便宜"
             app:useSimpleSummaryProvider="true"/>
 
         <EditTextPreference
             app:key="default_node"
             app:title="默认/回落节点名"
             app:summary="首次开启或无法获取上次节点时使用"
-            app:defaultValue="故障转移(不含港台)"
+            app:defaultValue="🌐无港台"
             app:useSimpleSummaryProvider="true"/>
 
     </PreferenceCategory>
@@ -74,28 +74,28 @@
             app:key="command_turn_on"
             app:title="开启服务的命令"
             app:summary="用于启动你的代理服务"
-            app:defaultValue="su -c &quot;/data/adb/box/scripts/box.service start&quot;"
+            app:defaultValue="su -c &quot;/data/adb/box/scripts/box.service start \&\& /data/adb/box/scripts/box.iptables enable&quot;"
             app:useSimpleSummaryProvider="true"/>
 
         <EditTextPreference
             app:key="command_turn_off"
             app:title="关闭服务的命令"
             app:summary="用于停止你的代理服务"
-            app:defaultValue="su -c &quot;/data/adb/box/scripts/box.service stop&quot;"
+            app:defaultValue="su -c &quot;/data/adb/box/scripts/box.service stop &amp;&amp; /data/adb/box/scripts/box.iptables disable&quot;"
             app:useSimpleSummaryProvider="true"/>
 
         <EditTextPreference
             app:key="command_get_node"
             app:title="获取当前节点的命令"
             app:summary="命令的标准输出(stdout)必须是当前节点名"
-            app:defaultValue="curl -s --max-time 1 &quot;http://127.0.0.1:9090/proxies/主要节点&quot; | grep -o '&quot;now&quot;:&quot;[^&quot;]*&quot;' | sed 's/&quot;now&quot;:&quot;\\(.*\\)&quot;/\\1/'"
+            app:defaultValue="curl -s --max-time 1 &quot;http://127.0.0.1:9090/proxies/总模式&quot; | grep -o '&quot;now&quot;:&quot;[^&quot;]*&quot;' | sed 's/&quot;now&quot;:&quot;\\(.*\\)&quot;/\\1/'"
             app:useSimpleSummaryProvider="true"/>
 
         <EditTextPreference
             app:key="command_set_node"
             app:title="设置当前节点的命令"
             app:summary="使用 ${node_name} 作为节点名占位符"
-            app:defaultValue="curl -s -X PUT &quot;http://127.0.0.1:9090/proxies/主要节点&quot; -H &quot;Content-Type: application/json&quot; -d '{ &quot;name&quot;: &quot;${node_name}&quot; }'"
+            app:defaultValue="curl -s -X PUT &quot;http://127.0.0.1:9090/proxies/总模式&quot; -H &quot;Content-Type: application/json&quot; -d '{ &quot;name&quot;: &quot;${node_name}&quot; }'"
             app:useSimpleSummaryProvider="true"/>
 
         <SwitchPreferenceCompat

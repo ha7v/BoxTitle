@@ -1,0 +1,160 @@
+package com.h7m.surfingtile.data.repository;
+
+import android.content.Context;
+import android.content.SharedPreferences;
+import android.util.Log;
+
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+
+import com.h7m.surfingtile.data.config.AppConfig;
+import com.h7m.surfingtile.data.executor.ShellCommandExecutor;
+import com.h7m.surfingtile.domain.model.CommandResult;
+import com.h7m.surfingtile.domain.model.ProxyNode;
+import com.h7m.surfingtile.domain.model.TileState;
+import com.h7m.surfingtile.domain.repository.ProxyRepository;
+
+/**
+ * 代理服务仓库实现
+ * 负责与底层 Shell 命令和配置交互
+ */
+public class ProxyRepositoryImpl implements ProxyRepository {
+    
+    private static final String TAG = "ProxyRepository";
+    private static final String PREFS_NAME = "ClashTilePrefs";
+    private static final String KEY_LAST_NODE = "clash_last_node";
+    
+    private final ShellCommandExecutor executor;
+    private final AppConfig config;
+    private final SharedPreferences prefs;
+    
+    public ProxyRepositoryImpl(@NonNull Context context, 
+                               @NonNull ShellCommandExecutor executor,
+                               @NonNull AppConfig config) {
+        this.executor = executor;
+        this.config = config;
+        this.prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
+    }
+    
+    @Override
+    public boolean isServiceOff() {
+        CommandResult result = executor.executeRootCommand(config.getCmdCheckOff());
+        boolean isOff = result.isSuccess();
+        logDebug("Service off check: " + isOff + " (exit code: " + result.getExitCode() + ")");
+        return isOff;
+    }
+    
+    @Override
+    @Nullable
+    public ProxyNode getCurrentNode() {
+        CommandResult result = executor.executeRootCommand(config.getCmdGetNode());
+        if (result.isSuccess() && !result.getOutput().isEmpty()) {
+            String nodeName = result.getOutput();
+            logDebug("Current node: " + nodeName);
+            return new ProxyNode(nodeName);
+        }
+        logWarning("Failed to get current node");
+        return null;
+    }
+    
+    @Override
+    public boolean setNode(@NonNull ProxyNode node) {
+        String nodeName = node.getName();
+        String jsonEscaped = nodeName.replace("\"", "\\\"");
+        String command = config.getCmdSetNode().replace("${node_name}", jsonEscaped);
+        
+        CommandResult result = executor.executeRootCommand(command);
+        boolean success = result.isSuccess();
+        
+        if (success) {
+            logInfo("Node set to: " + nodeName);
+        } else {
+            logWarning("Failed to set node: " + nodeName);
+        }
+        
+        return success;
+    }
+    
+    @Override
+    public boolean turnOnService() {
+        logInfo("Turning on service...");
+        CommandResult result = executor.executeRootCommand(config.getCmdTurnOn());
+        boolean success = result.isSuccess();
+        
+        if (success) {
+            logInfo("Service turned on successfully");
+        } else {
+            logWarning("Failed to turn on service");
+        }
+        
+        return success;
+    }
+    
+    @Override
+    public boolean turnOffService() {
+        logInfo("Turning off service...");
+        CommandResult result = executor.executeRootCommand(config.getCmdTurnOff());
+        boolean success = result.isSuccess();
+        
+        if (success) {
+            logInfo("Service turned off successfully");
+        } else {
+            logWarning("Failed to turn off service");
+        }
+        
+        return success;
+    }
+    
+    @Override
+    @NonNull
+    public TileState getCurrentState() {
+        if (isServiceOff()) {
+            return TileState.COMPLETELY_OFF;
+        }
+        
+        ProxyNode currentNode = getCurrentNode();
+        if (currentNode == null) {
+            return TileState.COMPLETELY_OFF;
+        }
+        
+        String nodeName = currentNode.getName();
+        if (config.getNodeAdblock().equals(nodeName)) {
+            return TileState.ADBLOCK_MODE;
+        } else if (config.getNodeLoadBalance().equals(nodeName)) {
+            return TileState.LOAD_BALANCE_MODE;
+        } else {
+            return TileState.PROXY_MODE;
+        }
+    }
+    
+    @Override
+    public void saveLastUsedNode(@NonNull ProxyNode node) {
+        prefs.edit().putString(KEY_LAST_NODE, node.getName()).apply();
+        logDebug("Saved last used node: " + node.getName());
+    }
+    
+    @Override
+    @NonNull
+    public ProxyNode getLastUsedNode() {
+        String nodeName = prefs.getString(KEY_LAST_NODE, config.getDefaultNode());
+        logDebug("Retrieved last used node: " + nodeName);
+        return new ProxyNode(nodeName);
+    }
+    
+    // 日志辅助方法
+    private void logDebug(String message) {
+        if (config.isLoggingEnabled()) {
+            Log.d(TAG, message);
+        }
+    }
+    
+    private void logInfo(String message) {
+        if (config.isLoggingEnabled()) {
+            Log.i(TAG, message);
+        }
+    }
+    
+    private void logWarning(String message) {
+        Log.w(TAG, message);
+    }
+}
