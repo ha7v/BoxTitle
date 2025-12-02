@@ -1,0 +1,9 @@
+<resources>
+    <!-- 用于 LongPressActivity 的新字符串 -->
+    <string name="long_press_not_configured_toast">长按功能未配置，请先设置包名</string>
+
+    <!-- 修改原来的字符串，让它可以接受一个参数（包名） -->
+    <string name="app_not_installed_toast">应用 %1$s 未安装或包名错误</string>
+    <string name="app_name">Surfing Tile</string>
+    <string name="tile_label">Surfing</string>
+</resources>
