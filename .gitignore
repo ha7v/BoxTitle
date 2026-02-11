@@ -1,32 +1,58 @@
-*.iml
-.gradle
-/local.properties
-/.idea/caches
-/.idea/libraries
-/.idea/modules.xml
-/.idea/workspace.xml
-/.idea/navEditor.xml
-/.idea/assetWizardSettings.xml
-.DS_Store
-/build
-/captures
-.externalNativeBuild
-.cxx
-local.properties
-# Additional recommended ignores
+# Built application files
 *.apk
 *.aab
+*.ap_
+
+# Files for the ART/Dalvik VM
 *.dex
+
+# Java class files
 *.class
+
+# Generated files
 bin/
 gen/
 out/
-*.log
-.navigation/
+
+# Gradle files
+.gradle/
+build/
+
+# Local configuration file (sdk path, etc)
+local.properties
+
+# Signing files
 *.jks
 *.keystore
 *.pem
 *.p12
 *.key
+
+# Log files
+*.log
+
+# Android Studio
+*.iml
+/captures
+.externalNativeBuild/
+.cxx/
+.navigation/
+
+# IntelliJ IDEA (keep shared project config, ignore user-specific files)
+.idea/workspace.xml
+.idea/caches/
+.idea/libraries/
+.idea/modules.xml
+.idea/navEditor.xml
+.idea/assetWizardSettings.xml
+.idea/deploymentTargetSelector.xml
+.idea/deviceManager.xml
+.idea/studiobot.xml
+.idea/shelf/
+
+# OS generated files
+.DS_Store
 Thumbs.db
+
+# Patches
 unnamed.patch
